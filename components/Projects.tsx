@@ -1,408 +1,195 @@
 "use client";
 
-type Project = {
-  num: string;
-  name: string;
-  desc: string;
-  stack: string[];
-  videoId: string;
-  videoUrl: string;
-  live: string | null;
-  wide: boolean;
-};
+import type { CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import Image from "next/image";
+import SectionHead from "@/components/SectionHead";
+import { CLIENT_WORK, PROJECTS, SECTIONS, type Project } from "@/lib/content";
 
-const projects: Project[] = [
-  {
-    num: "01 — Featured",
-    name: "TaskGrid",
-    desc: "All-in-one project & task management SaaS — boards, real-time collaboration, analytics, automation, team communication. Scaled to 100k+ concurrent users.",
-    stack: ["Nuxt.js", "NestJS", "MongoDB", "PostgreSQL", "Redis", "Socket.io", "AWS"],
-    videoId: "gsfYeQrA9so",
-    videoUrl: "https://youtu.be/gsfYeQrA9so",
-    live: "https://taskgrid.io",
-    wide: true,
-  },
-  {
-    num: "02",
-    name: "BoostUGC",
-    desc: "Video testimonial platform. Multi-brand agency management, secure storage, moderation at scale.",
-    stack: ["Nuxt.js", "NestJS", "WebRTC", "AWS"],
-    videoId: "Mvr0De1yDRY",
-    videoUrl: "https://youtu.be/Mvr0De1yDRY",
-    live: "https://www.boostugc.co",
-    wide: false,
-  },
-  {
-    num: "03",
-    name: "Egshop",
-    desc: "eCommerce SaaS platform for Bangladeshi merchants with local payments, logistics, and multi-store management.",
-    stack: ["Node.js", "MongoDB", "Redis", "Docker"],
-    videoId: "wkrosRgWdVc",
-    videoUrl: "https://youtu.be/wkrosRgWdVc",
-    live: "https://egshop.io",
-    wide: false,
-  },
-  {
-    num: "04",
-    name: "Pengine",
-    desc: "Next-gen print-on-demand SaaS. Shopify integration, bulk mockup generation, wallets, enterprise APIs.",
-    stack: ["Nuxt.js", "NestJS", "ClickHouse", "Shopify"],
-    videoId: "B41rkkrPfpo",
-    videoUrl: "https://youtu.be/B41rkkrPfpo",
-    live: "https://pengine.io",
-    wide: false,
-  },
-  {
-    num: "05",
-    name: "Render Engine",
-    desc: "GPU-powered SaaS generating ultra-realistic product mockups at scale. Eliminated manual bulk workflows.",
-    stack: ["Nuxt.js", "GPU Render", "GraphQL", "AWS"],
-    videoId: "x-UQDPvVOtg",
-    videoUrl: "https://youtu.be/x-UQDPvVOtg",
-    live: null,
-    wide: false,
-  },
-  {
-    num: "06 — Featured",
-    name: "Craft Music",
-    desc: "Real-time global music lesson platform. Audio-optimized WebRTC, timezone-aware scheduling, live chat, subscriptions & payments worldwide.",
-    stack: ["Nuxt.js", "NestJS", "WebRTC", "GetStream", "Docker", "AWS"],
-    videoId: "GEPMdtkZmTU",
-    videoUrl: "https://youtu.be/GEPMdtkZmTU",
-    live: "https://craft-music.dev",
-    wide: true,
-  },
-  {
-    num: "07",
-    name: "Campus Automation System",
-    desc: "Full campus operations platform covering admissions, academics, exams, payroll, finance, and administration workflows.",
-    stack: ["React.js", "Node.js", "PostgreSQL", "Docker"],
-    videoId: "y9HwAAE0zYQ",
-    videoUrl: "https://youtu.be/y9HwAAE0zYQ",
-    live: null,
-    wide: false,
-  },
-  {
-    num: "08",
-    name: "Egg Hatching Forecast App",
-    desc: "ACI Godrej forecasting app for hatchery planning, production visibility, and operational decision support.",
-    stack: ["React.js", "FastAPI", "PostgreSQL", "Analytics"],
-    videoId: "8f40GePeLWI",
-    videoUrl: "https://youtu.be/8f40GePeLWI",
-    live: null,
-    wide: false,
-  },
-  {
-    num: "09",
-    name: "Eselfmade",
-    desc: "EdTech SaaS — course discovery, automated payments, progress tracking, centralized admin ops.",
-    stack: ["Nuxt.js", "Node.js", "PostgreSQL", "AWS"],
-    videoId: "Fm08Xy39CPg",
-    videoUrl: "https://youtu.be/Fm08Xy39CPg",
-    live: null,
-    wide: false,
-  },
-  {
-    num: "10",
-    name: "Forecasting & Budget Automation",
-    desc: "Enterprise automation replacing Excel. Multi-year production & budget analytics with real-time dashboards.",
-    stack: ["React.js", "Python", "FastAPI", "PostgreSQL"],
-    videoId: "SUpeFjqymM0",
-    videoUrl: "https://youtu.be/SUpeFjqymM0",
-    live: null,
-    wide: false,
-  },
-];
+/** What the video dialog needs: a product card or a client-work row with a video. */
+type Playable = Pick<Project, "name" | "kind" | "videoId">;
 
-export default function Projects() {
-  return (
-    <section
-      id="projects"
-      style={{ background: "var(--cream)", borderBottom: "1px solid var(--border)" }}
-    >
-      <div className="resp-container" style={{ maxWidth: 1280, margin: "0 auto", padding: "0 56px" }}>
-        <div
-          className="section-header-row"
-          style={{
-            padding: "72px 0 56px",
-            display: "flex",
-            alignItems: "flex-end",
-            justifyContent: "space-between",
-            gap: 24,
-          }}
-        >
-          <div data-reveal>
-            <span
-              style={{
-                fontFamily: "var(--font-mono), monospace",
-                fontSize: 11,
-                color: "var(--gold)",
-                letterSpacing: "0.18em",
-                textTransform: "uppercase",
-                display: "block",
-                marginBottom: 12,
-              }}
-            >
-              02 — Selected Work
-            </span>
-            <h2
-              style={{
-                fontFamily: "var(--font-serif), Georgia, serif",
-                fontSize: "clamp(36px, 5vw, 64px)",
-                fontWeight: 900,
-                lineHeight: 0.95,
-                letterSpacing: "-0.03em",
-                color: "var(--ink)",
-              }}
-            >
-              Project
-              <br />
-              <em style={{ fontStyle: "italic", color: "var(--gold)" }}>Portfolio</em>
-            </h2>
-          </div>
-          <div
-            className="section-header-sub"
-            data-reveal
-            style={{
-              fontSize: 13,
-              color: "var(--ink3)",
-              letterSpacing: "0.08em",
-              textTransform: "uppercase",
-              fontWeight: 500,
-              maxWidth: 280,
-              textAlign: "right",
-              lineHeight: 1.7,
-              animationDelay: "120ms",
-            }}
-          >
-            10 shipped products across SaaS, EdTech, eCommerce &amp; Enterprise
-          </div>
+type Playing = { project: Playable; trigger: HTMLElement };
+
+function VideoModal({ project, trigger, onClose }: Playing & { onClose: () => void }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const lenis = window.__lenis;
+    lenis?.stop();
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+
+    // Everything behind the dialog is taken out of the tab order and hidden
+    // from assistive tech while the video is open.
+    const behind = Array.from(
+      document.querySelectorAll<HTMLElement>(".page, .nav, .footer, .menu")
+    );
+    behind.forEach((el) => el.setAttribute("inert", ""));
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      behind.forEach((el) => el.removeAttribute("inert"));
+      lenis?.start();
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+      // Hand focus back to the card that opened the video.
+      trigger.focus({ preventScroll: true });
+    };
+  }, [onClose, trigger]);
+
+  return createPortal(
+    <div className="modal" role="dialog" aria-modal="true" aria-label={`${project.name} walkthrough video`}>
+      <button type="button" className="modal__backdrop" aria-label="Close video" onClick={onClose} tabIndex={-1} />
+      <div className="modal__panel">
+        <div className="modal__bar">
+          <p className="label">
+            {project.name} · {project.kind}
+          </p>
+          <button ref={closeRef} type="button" className="modal__close" onClick={onClose}>
+            Close <span aria-hidden="true">✕</span>
+          </button>
         </div>
-
-        <div
-          className="proj-grid"
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(3, 1fr)",
-            gap: 32,
-            paddingBottom: 96,
-          }}
-        >
-          {projects.map((p, i) => (
-            <ProjectCard key={i} project={p} index={i} />
-          ))}
+        <div className="modal__frame">
+          <iframe
+            src={`https://www.youtube-nocookie.com/embed/${project.videoId}?autoplay=1&rel=0`}
+            title={`${project.name} walkthrough`}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+          />
         </div>
       </div>
-    </section>
+    </div>,
+    document.body
   );
 }
 
-function ProjectCard({ project, index }: { project: Project; index: number }) {
-  const isWide = project.wide;
+export default function Projects() {
+  const head = SECTIONS.work;
+  const [playing, setPlaying] = useState<Playing | null>(null);
+
+  const open = (project: Playable, trigger: HTMLElement) => setPlaying({ project, trigger });
+  const close = useCallback(() => setPlaying(null), []);
 
   return (
-    <div
-      className="proj-card"
-      data-reveal
-      style={{
-        gridColumn: isWide ? "span 2" : undefined,
-        display: "flex",
-        flexDirection: "column",
-        overflow: "hidden",
-        background: "var(--cream)",
-        border: "1px solid var(--border)",
-        borderRadius: 4,
-        transition: "transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease",
-        animationDelay: `${(index % 3) * 90}ms`,
-      }}
-    >
-      {/* Video */}
-      <div style={{ display: "block" }}>
-        <div
-          style={{
-            position: "relative",
-            overflow: "hidden",
-            aspectRatio: isWide ? "21/9" : "16/9",
-          }}
-          className="yt-wrap"
-        >
-          <iframe
-            src={`https://www.youtube.com/embed/${project.videoId}?rel=0`}
-            title={`${project.name} demo video`}
-            loading="lazy"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerPolicy="strict-origin-when-cross-origin"
-            allowFullScreen
-            style={{
-              position: "absolute",
-              inset: 0,
-              width: "100%",
-              height: "100%",
-              border: 0,
-              filter: "saturate(0.85) brightness(0.96)",
-            }}
+    <section id="work" className="section work">
+      <div className="work__intro" data-scene="2" data-alpha="0.8" data-hold="0.2">
+        <div className="wrap">
+          <SectionHead
+            eyebrow={head.eyebrow}
+            title={head.title}
+            accent={head.accent}
+            lead={head.lead}
+            className="section-head--hero"
           />
         </div>
       </div>
 
-      {/* Body */}
-      <div
-        style={{
-          padding: "28px 30px 26px",
-          flex: 1,
-          display: "flex",
-          flexDirection: "column",
-        }}
-      >
-        <div
-          style={{
-            fontFamily: "var(--font-mono), monospace",
-            fontSize: 10,
-            color: "var(--ink3)",
-            letterSpacing: "0.18em",
-            marginBottom: 10,
-          }}
-        >
-          {project.num}
-        </div>
-        <div
-          style={{
-            fontFamily: "var(--font-serif), Georgia, serif",
-            fontSize: 22,
-            fontWeight: 700,
-            color: "var(--ink)",
-            marginBottom: 10,
-            lineHeight: 1.2,
-          }}
-        >
-          {project.name}
-        </div>
-        <div
-          style={{
-            fontSize: 13,
-            lineHeight: 1.7,
-            color: "var(--ink2)",
-            flex: 1,
-            marginBottom: 18,
-            fontWeight: 300,
-          }}
-        >
-          {project.desc}
-        </div>
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: 6,
-            marginBottom: 22,
-          }}
-        >
-          {project.stack.map((s) => (
-            <span
-              key={s}
-              style={{
-                fontFamily: "var(--font-mono), monospace",
-                fontSize: 9,
-                letterSpacing: "0.06em",
-                padding: "3px 9px",
-                background: "var(--cream2)",
-                color: "var(--ink3)",
-                border: "1px solid var(--border)",
-              }}
+      <div className="wrap work__body" data-scene="2" data-alpha="0.3">
+        <div className="work__grid">
+          {PROJECTS.map((project, i) => (
+            <div
+              key={project.name}
+              className={`work__cell${project.wide ? " work__cell--wide" : ""}`}
+              data-reveal
+              style={{ "--d": `${(i % 3) * 80}ms` } as CSSProperties}
             >
-              {s}
-            </span>
+              <article className="proj card" data-spot data-tilt>
+                <button
+                  type="button"
+                  className="proj__media"
+                  onClick={(e) => open(project, e.currentTarget)}
+                  aria-label={`Play the ${project.name} walkthrough video`}
+                >
+                  <Image
+                    src={`https://img.youtube.com/vi/${project.videoId}/${project.hd ? "maxresdefault" : "hqdefault"}.jpg`}
+                    alt=""
+                    fill
+                    sizes={
+                      project.wide
+                        ? "(max-width: 900px) 100vw, 640px"
+                        : "(max-width: 900px) 100vw, 430px"
+                    }
+                  />
+                  <span className="proj__play" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                      <path d="M8 5.5v13l11-6.5z" />
+                    </svg>
+                  </span>
+                </button>
+                <div className="proj__body">
+                  <p className="label">{project.kind}</p>
+                  <h3 className="proj__name">{project.name}</h3>
+                  {project.role ? <p className="proj__role">{project.role}</p> : null}
+                  <p className="proj__desc">{project.desc}</p>
+                  <ul className="chips chips--sm" aria-label="Stack">
+                    {project.stack.map((tool) => (
+                      <li key={tool}>{tool}</li>
+                    ))}
+                  </ul>
+                  <div className="proj__links">
+                    <button
+                      type="button"
+                      className="text-link"
+                      onClick={(e) => open(project, e.currentTarget)}
+                    >
+                      Watch the walkthrough <span aria-hidden="true">▸</span>
+                    </button>
+                    {project.live ? (
+                      <a className="text-link" href={project.live} target="_blank" rel="noopener noreferrer">
+                        Live site <span aria-hidden="true">↗</span>
+                      </a>
+                    ) : null}
+                  </div>
+                </div>
+              </article>
+            </div>
           ))}
         </div>
-        <div
-          className="proj-actions"
-          style={{
-            display: "flex",
-            gap: 14,
-            alignItems: "center",
-            paddingTop: 16,
-            borderTop: "1px solid var(--border)",
-          }}
-        >
-          {project.live && (
-            <a
-              href={project.live}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                fontFamily: "var(--font-mono), monospace",
-                fontSize: 10,
-                letterSpacing: "0.1em",
-                textDecoration: "none",
-                color: "var(--ink3)",
-                textTransform: "uppercase",
-                transition: "color 0.2s",
-                cursor: "none",
-              }}
-              onMouseEnter={(e) =>
-                ((e.currentTarget as HTMLAnchorElement).style.color =
-                  "var(--gold)")
-              }
-              onMouseLeave={(e) =>
-                ((e.currentTarget as HTMLAnchorElement).style.color =
-                  "var(--ink3)")
-              }
+
+        <div className="clients">
+          <h3 className="label clients__title" data-reveal>
+            More client work
+          </h3>
+          {CLIENT_WORK.map((item, i) => (
+            <div
+              key={item.name}
+              className="clients__row"
+              data-reveal
+              style={{ "--d": `${i * 80}ms` } as CSSProperties}
             >
-              ↗ Live Site
-            </a>
-          )}
-          <a
-            href={project.videoUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              fontFamily: "var(--font-mono), monospace",
-              fontSize: 10,
-              letterSpacing: "0.1em",
-              textDecoration: "none",
-              color: "var(--ink3)",
-              textTransform: "uppercase",
-              transition: "color 0.2s",
-              cursor: "none",
-            }}
-            onMouseEnter={(e) =>
-              ((e.currentTarget as HTMLAnchorElement).style.color = "var(--gold)")
-            }
-            onMouseLeave={(e) =>
-              ((e.currentTarget as HTMLAnchorElement).style.color = "var(--ink3)")
-            }
-          >
-            ▶ Demo
-          </a>
-          <a
-            href="#contact"
-            style={{
-              fontFamily: "var(--font-sans), sans-serif",
-              fontSize: 10,
-              fontWeight: 600,
-              letterSpacing: "0.1em",
-              textDecoration: "none",
-              textTransform: "uppercase",
-              color: "var(--cream)",
-              background: "var(--ink)",
-              padding: "6px 14px",
-              marginLeft: "auto",
-              transition: "background 0.2s",
-              cursor: "none",
-            }}
-            onMouseEnter={(e) =>
-              ((e.currentTarget as HTMLAnchorElement).style.background =
-                "var(--gold)")
-            }
-            onMouseLeave={(e) =>
-              ((e.currentTarget as HTMLAnchorElement).style.background =
-                "var(--ink)")
-            }
-          >
-            Case Study →
-          </a>
+              <h4 className="clients__name">{item.name}</h4>
+              <p className="label clients__kind">{item.kind}</p>
+              <div className="clients__desc">
+                <p>{item.desc}</p>
+                {item.videoId ? (
+                  <button
+                    type="button"
+                    className="text-link clients__watch"
+                    onClick={(e) =>
+                      open(
+                        { name: item.name, kind: item.kind, videoId: item.videoId as string },
+                        e.currentTarget
+                      )
+                    }
+                    aria-label={`Play the ${item.name} walkthrough video`}
+                  >
+                    Watch the walkthrough <span aria-hidden="true">▸</span>
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
-    </div>
+
+      {playing ? (
+        <VideoModal project={playing.project} trigger={playing.trigger} onClose={close} />
+      ) : null}
+    </section>
   );
 }

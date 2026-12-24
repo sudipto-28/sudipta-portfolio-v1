@@ -4,20 +4,27 @@ export const RESUME_URL =
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://devsudipto.com";
 
-export const SITE_NAME = "Sudipta Mondal — Senior Software Engineer";
+export const SITE_NAME = "Sudipta Mondal — AI Engineer";
 
 export const CONTACT_EMAIL = "contact@devsudipto.com";
 
 export const PERSON = {
   name: "Sudipta Mondal",
-  jobTitle: "Senior Software Engineer & Full-Stack Architect",
+  jobTitle: "AI Engineer",
   description:
-    "Senior Software Engineer with 8+ years building SaaS platforms, real-time systems, and cloud infrastructure.",
+    "AI Engineer at Genesys Softwares. Builds and runs RAG assistants, AI agents and LLM workflows in production, backed by eight years of full-stack SaaS and DevOps work.",
   image: "/myself.png",
   email: CONTACT_EMAIL,
   addressLocality: "Dhaka",
   addressCountry: "BD",
   knowsAbout: [
+    "Retrieval-Augmented Generation (RAG)",
+    "AI Agents",
+    "LLM Workflows",
+    "Large Language Models",
+    "n8n",
+    "Workflow Automation",
+    "Vector Search",
     "Software Architecture",
     "SaaS Development",
     "React",
@@ -41,21 +48,21 @@ export const PERSON = {
 export const SERVICE_SELECT_EVENT = "service:selected";
 
 export const NAV_LINKS = [
-  { href: "#services", label: "Services" },
-  { href: "#projects", label: "Projects" },
-  { href: "#reviews", label: "Reviews" },
+  { href: "#systems", label: "AI Systems" },
+  { href: "#work", label: "Products" },
   { href: "#experience", label: "Experience" },
+  { href: "#services", label: "Services" },
   { href: "#contact", label: "Contact" },
 ] as const;
 
 export const FORM_SERVICE_OPTIONS = [
+  "AI Assistants & RAG",
+  "AI Workflow Automation",
   "Full-Stack SaaS Build",
-  "Backend API & Systems",
+  "Backend & Real-Time Systems",
   "DevOps & Cloud Setup",
-  "Integrations & Automation",
-  "Performance Audit & Fix",
   "Project Management",
-  "Case Study Inquiry",
+  "Case Study Enquiry",
   "Other",
 ] as const;
 
@@ -68,7 +75,7 @@ export const SOCIAL_LINKS = [
   {
     id: "linkedin",
     title: "LinkedIn",
-    href: "https://www.linkedin.com/in/sudipta-mondal-390ba8153",
+    href: "https://www.linkedin.com/in/m-sudipta",
   },
   {
     id: "stackoverflow",

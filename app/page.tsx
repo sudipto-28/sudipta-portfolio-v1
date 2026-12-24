@@ -1,37 +1,47 @@
-import Cursor from "@/components/Cursor";
-import Nav from "@/components/Nav";
+import About from "@/components/About";
+import AISystems from "@/components/AISystems";
+import Contact from "@/components/Contact";
+import Effects from "@/components/Effects";
+import Experience from "@/components/Experience";
+import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
-import Stats from "@/components/Stats";
-import Services from "@/components/Services";
+import Marquee from "@/components/Marquee";
+import Nav from "@/components/Nav";
 import Projects from "@/components/Projects";
 import Reviews from "@/components/Reviews";
-import Experience from "@/components/Experience";
-import Stack from "@/components/Stack";
-import Contact from "@/components/Contact";
-import Footer from "@/components/Footer";
+import SceneCanvas from "@/components/SceneCanvas";
+import Services from "@/components/Services";
 import SmoothScroll from "@/components/SmoothScroll";
-import ScrollToTop from "@/components/ScrollToTop";
-import RevealObserver from "@/components/RevealObserver";
+import Stack from "@/components/Stack";
+
+// The page stays prerendered. It is rebuilt in the background at most once a
+// day, which is what turns the year in the footer over without a deploy.
+export const revalidate = 86400;
 
 export default function Home() {
   return (
     <>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
       <SmoothScroll />
-      <RevealObserver />
-      <Cursor />
+      <SceneCanvas />
+      <div className="grain" aria-hidden="true" />
       <Nav />
-      <main>
+      <main id="main" className="page">
         <Hero />
-        <Stats />
-        <Services />
+        <Marquee />
+        <About />
+        <AISystems />
         <Projects />
-        <Reviews />
         <Experience />
+        <Reviews />
+        <Services />
         <Stack />
         <Contact />
       </main>
-      <ScrollToTop />
       <Footer />
+      <Effects />
     </>
   );
 }

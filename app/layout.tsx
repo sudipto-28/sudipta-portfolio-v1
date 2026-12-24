@@ -1,39 +1,44 @@
-import type { Metadata } from "next";
-import { Playfair_Display, DM_Mono, DM_Sans } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque, Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "lenis/dist/lenis.css";
 import "./globals.css";
-import {
-  PERSON,
-  SITE_NAME,
-  SITE_URL,
-  SOCIAL_LINKS,
-} from "@/components/siteData";
+import { PERSON, SITE_NAME, SITE_URL, SOCIAL_LINKS } from "@/components/siteData";
 
-const playfair = Playfair_Display({
-  variable: "--font-serif",
+const display = Bricolage_Grotesque({
+  variable: "--font-display",
   subsets: ["latin"],
-  weight: ["400", "600", "700", "900"],
-  style: ["normal", "italic"],
+  display: "swap",
 });
 
-const dmMono = DM_Mono({
-  variable: "--font-mono",
-  subsets: ["latin"],
-  weight: ["300", "400", "500"],
-  style: ["normal", "italic"],
-});
-
-const dmSans = DM_Sans({
+const sans = Geist({
   variable: "--font-sans",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+  display: "swap",
 });
 
-const TITLE = "Sudipta Mondal — Senior Software Engineer & Full-Stack Architect";
+// The automatic fallback is a resized Arial, which is not monospaced and wraps
+// the small labels differently. The system monospace faces listed in
+// globals.css have the same character width, so nothing moves on swap.
+const mono = Geist_Mono({
+  variable: "--font-mono",
+  subsets: ["latin"],
+  display: "swap",
+  adjustFontFallback: false,
+});
+
+const serif = Instrument_Serif({
+  variable: "--font-serif",
+  subsets: ["latin"],
+  weight: "400",
+  style: "italic",
+  display: "swap",
+});
+
+const TITLE = "Sudipta Mondal — AI Engineer";
 const DESCRIPTION =
-  "Senior Software Engineer with 8+ years building SaaS platforms, real-time systems, and cloud infrastructure. Available for senior roles, SaaS builds, and project management engagements.";
+  "AI Engineer building and running RAG assistants, AI agents and LLM workflows in production, backed by eight years of full-stack SaaS and DevOps work.";
 const OG_DESCRIPTION =
-  "Eight years designing and shipping SaaS platforms that scale — from first commit to 100k+ concurrent users.";
+  "AI systems that run in production: RAG assistants, AI agents and LLM workflows, backed by eight years of full-stack SaaS and DevOps work.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -44,9 +49,15 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   applicationName: SITE_NAME,
   keywords: [
-    "Senior Software Engineer",
-    "Full-Stack Architect",
+    "AI Engineer",
+    "RAG",
+    "Retrieval-Augmented Generation",
+    "AI Agents",
+    "LLM Workflows",
+    "n8n Automation",
+    "Workflow Automation",
     "SaaS Development",
+    "Full-Stack Engineer",
     "React",
     "Vue",
     "Next.js",
@@ -75,27 +86,19 @@ export const metadata: Metadata = {
       "max-video-preview": -1,
     },
   },
+  // The share image comes from app/opengraph-image.tsx.
   openGraph: {
     type: "website",
     url: SITE_URL,
     siteName: SITE_NAME,
-    title: "Sudipta Mondal — Senior Software Engineer",
+    title: TITLE,
     description: OG_DESCRIPTION,
     locale: "en_US",
-    images: [
-      {
-        url: PERSON.image,
-        width: 1200,
-        height: 630,
-        alt: "Sudipta Mondal — Senior Software Engineer",
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Sudipta Mondal — Senior Software Engineer",
+    title: TITLE,
     description: OG_DESCRIPTION,
-    images: [PERSON.image],
   },
   formatDetection: {
     email: false,
@@ -104,6 +107,11 @@ export const metadata: Metadata = {
   },
   // Add your verification tokens once you claim each console.
   // verification: { google: "...", yandex: "...", other: { "msvalidate.01": "..." } },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#06070a",
+  colorScheme: "dark",
 };
 
 function PersonJsonLd() {
@@ -164,9 +172,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${playfair.variable} ${dmMono.variable} ${dmSans.variable}`}
+      className={`${display.variable} ${sans.variable} ${mono.variable} ${serif.variable}`}
     >
-      <body style={{ fontFamily: "var(--font-sans), sans-serif" }}>
+      <body>
         <PersonJsonLd />
         <WebsiteJsonLd />
         {children}

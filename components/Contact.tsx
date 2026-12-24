@@ -1,370 +1,176 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import {
+  GoogleReCaptchaContext,
   GoogleReCaptchaProvider,
   useGoogleReCaptcha,
 } from "react-google-recaptcha-v3";
 import {
+  CONTACT_EMAIL,
   FORM_SERVICE_OPTIONS,
   RESUME_URL,
   SERVICE_SELECT_EVENT,
+  SOCIAL_LINKS,
 } from "@/components/siteData";
+import { BUDGET_OPTIONS, SECTIONS } from "@/lib/content";
 
 const RECAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? "";
 
+const INFO_IDS = ["linkedin", "github", "upwork"] as const;
+
 export default function Contact() {
+  const head = SECTIONS.contact;
+  const links = INFO_IDS.map((id) => SOCIAL_LINKS.find((s) => s.id === id)).filter(
+    (s): s is (typeof SOCIAL_LINKS)[number] => s !== undefined
+  );
+
   return (
-    <section
-      id="contact"
-      style={{ background: "var(--cream2)", borderBottom: "1px solid var(--border)" }}
-    >
-      <div className="resp-container" style={{ maxWidth: 1280, margin: "0 auto", padding: "0 56px" }}>
-        <div
-          className="section-header-row"
-          style={{
-            padding: "72px 0 56px",
-            display: "flex",
-            alignItems: "flex-end",
-            justifyContent: "space-between",
-            gap: 24,
-          }}
-        >
-          <div data-reveal>
-            <span
-              style={{
-                fontFamily: "var(--font-mono), monospace",
-                fontSize: 11,
-                color: "var(--gold)",
-                letterSpacing: "0.18em",
-                textTransform: "uppercase",
-                display: "block",
-                marginBottom: 12,
-              }}
-            >
-              06 — Get In Touch
-            </span>
-            <h2
-              style={{
-                fontFamily: "var(--font-serif), Georgia, serif",
-                fontSize: "clamp(36px, 5vw, 64px)",
-                fontWeight: 900,
-                lineHeight: 0.95,
-                letterSpacing: "-0.03em",
-                color: "var(--ink)",
-              }}
-            >
-              Ready to
-              <br />
-              <em style={{ fontStyle: "italic", color: "var(--gold)" }}>Deploy?</em>
-            </h2>
-          </div>
-          <div
-            className="section-header-sub"
-            data-reveal
-            style={{
-              fontSize: 13,
-              color: "var(--ink3)",
-              letterSpacing: "0.08em",
-              textTransform: "uppercase",
-              fontWeight: 500,
-              maxWidth: 280,
-              textAlign: "right",
-              lineHeight: 1.7,
-              animationDelay: "120ms",
-            }}
-          >
-            Available for senior roles, SaaS builds &amp; Project Management
-          </div>
+    <section id="contact" className="section contact" data-scene="4" data-alpha="0.55" data-alpha-sm="0.3">
+      <div className="wrap contact__grid">
+        <div className="contact__left">
+          <p className="eyebrow" data-reveal>
+            {head.eyebrow}
+          </p>
+          <h2 className="h2" data-reveal style={{ "--d": "80ms" } as CSSProperties}>
+            {head.title} <em className="accent">{head.accent}</em>
+          </h2>
+          <p className="lead" data-reveal style={{ "--d": "160ms" } as CSSProperties}>
+            {head.lead}
+          </p>
+
+          <dl className="contact__info" data-reveal style={{ "--d": "240ms" } as CSSProperties}>
+            <div>
+              <dt className="label">Email</dt>
+              <dd>
+                <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+              </dd>
+            </div>
+            {links.map((link) => (
+              <div key={link.id}>
+                <dt className="label">{link.title}</dt>
+                <dd>
+                  <a href={link.href} target="_blank" rel="noopener noreferrer">
+                    {/* A break is allowed after each slash, so a long address
+                        wraps there on a phone and not in the middle of an ID. */}
+                    {link.href
+                      .replace(/^https?:\/\/(www\.)?/, "")
+                      .split("/")
+                      .map((part, i) => (
+                        <Fragment key={i}>
+                          {i > 0 && "/"}
+                          {i > 0 && <wbr />}
+                          {part}
+                        </Fragment>
+                      ))}
+                  </a>
+                </dd>
+              </div>
+            ))}
+            <div>
+              <dt className="label">Resume</dt>
+              <dd>
+                <a href={RESUME_URL} target="_blank" rel="noopener noreferrer">
+                  View the resume <span aria-hidden="true">↗</span>
+                </a>
+              </dd>
+            </div>
+          </dl>
         </div>
 
-        <div
-          className="contact-grid"
-          style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            borderTop: "1px solid var(--border)",
-          }}
-        >
-          {/* Left */}
-          <div
-            className="contact-left"
-            data-reveal
-            style={{
-              padding: "64px 56px 80px 0",
-              borderRight: "1px solid var(--border)",
-            }}
-          >
-            <h3
-              style={{
-                fontFamily: "var(--font-serif), Georgia, serif",
-                fontSize: "clamp(36px, 4.5vw, 60px)",
-                fontWeight: 900,
-                lineHeight: 0.95,
-                letterSpacing: "-0.03em",
-                color: "var(--ink)",
-                marginBottom: 24,
-              }}
-            >
-              Let&apos;s build
-              <br />
-              something
-              <br />
-              <em style={{ fontStyle: "italic", color: "var(--gold)" }}>that scales.</em>
-            </h3>
-            <p
-              style={{
-                fontSize: 14,
-                lineHeight: 1.85,
-                color: "var(--ink3)",
-                marginBottom: 40,
-                fontWeight: 300,
-              }}
-            >
-              Available for senior engineering roles, SaaS builds, DevOps
-              setups, and project management engagements. Let&apos;s architect something
-              that lasts.
-            </p>
-            <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-              <InfoRow label="Email">
-                <a
-                  href="mailto:contact@devsudipto.com"
-                  style={{
-                    color: "var(--ink)",
-                    textDecoration: "none",
-                    borderBottom: "1px solid var(--border)",
-                    transition: "border-color 0.2s, color 0.2s",
-                  }}
-                  onMouseEnter={(e) => {
-                    const el = e.currentTarget as HTMLAnchorElement;
-                    el.style.color = "var(--gold)";
-                    el.style.borderColor = "var(--gold)";
-                  }}
-                  onMouseLeave={(e) => {
-                    const el = e.currentTarget as HTMLAnchorElement;
-                    el.style.color = "var(--ink)";
-                    el.style.borderColor = "";
-                  }}
-                >
-                  contact@devsudipto.com
-                </a>
-              </InfoRow>
-              <InfoRow label="GitHub">
-                <a
-                  href="https://github.com/sudipto-28"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    color: "var(--ink)",
-                    textDecoration: "none",
-                    borderBottom: "1px solid var(--border)",
-                    transition: "border-color 0.2s, color 0.2s",
-                  }}
-                  onMouseEnter={(e) => {
-                    const el = e.currentTarget as HTMLAnchorElement;
-                    el.style.color = "var(--gold)";
-                    el.style.borderColor = "var(--gold)";
-                  }}
-                  onMouseLeave={(e) => {
-                    const el = e.currentTarget as HTMLAnchorElement;
-                    el.style.color = "var(--ink)";
-                    el.style.borderColor = "";
-                  }}
-                >
-                  github.com/sudipto-28
-                </a>
-              </InfoRow>
-              <InfoRow label="LinkedIn">
-                <a
-                  href="https://www.linkedin.com/in/sudipta-mondal-390ba8153"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    color: "var(--ink)",
-                    textDecoration: "none",
-                    borderBottom: "1px solid var(--border)",
-                    transition: "border-color 0.2s, color 0.2s",
-                  }}
-                  onMouseEnter={(e) => {
-                    const el = e.currentTarget as HTMLAnchorElement;
-                    el.style.color = "var(--gold)";
-                    el.style.borderColor = "var(--gold)";
-                  }}
-                  onMouseLeave={(e) => {
-                    const el = e.currentTarget as HTMLAnchorElement;
-                    el.style.color = "var(--ink)";
-                    el.style.borderColor = "";
-                  }}
-                >
-                  linkedin.com/in/sudipta-mondal-390ba8153
-                </a>
-              </InfoRow>
-              <InfoRow label="Upwork">
-                <a
-                  href="https://www.upwork.com/freelancers/~012e05def915f38212"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    color: "var(--ink)",
-                    textDecoration: "none",
-                    borderBottom: "1px solid var(--border)",
-                    transition: "border-color 0.2s, color 0.2s",
-                  }}
-                  onMouseEnter={(e) => {
-                    const el = e.currentTarget as HTMLAnchorElement;
-                    el.style.color = "var(--gold)";
-                    el.style.borderColor = "var(--gold)";
-                  }}
-                  onMouseLeave={(e) => {
-                    const el = e.currentTarget as HTMLAnchorElement;
-                    el.style.color = "var(--ink)";
-                    el.style.borderColor = "";
-                  }}
-                >
-                  upwork.com/freelancers/~012e05def915f38212
-                </a>
-              </InfoRow>
-              <InfoRow label="Status">
-                <span
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 7,
-                    background: "#F0FAF0",
-                    border: "1px solid rgba(76,175,80,0.3)",
-                    padding: "4px 12px",
-                    fontFamily: "var(--font-mono), monospace",
-                    fontSize: 10,
-                    color: "#2E7D32",
-                    letterSpacing: "0.1em",
-                  }}
-                >
-                  <span
-                    style={{
-                      width: 6,
-                      height: 6,
-                      background: "#4CAF50",
-                      borderRadius: "50%",
-                      display: "inline-block",
-                    }}
-                  />
-                  Available for Hire
-                </span>
-              </InfoRow>
-              <InfoRow label="Resume">
-                <a
-                  href={RESUME_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    color: "var(--ink)",
-                    textDecoration: "none",
-                    borderBottom: "1px solid var(--border)",
-                    transition: "border-color 0.2s, color 0.2s",
-                  }}
-                  onMouseEnter={(e) => {
-                    const el = e.currentTarget as HTMLAnchorElement;
-                    el.style.color = "var(--gold)";
-                    el.style.borderColor = "var(--gold)";
-                  }}
-                  onMouseLeave={(e) => {
-                    const el = e.currentTarget as HTMLAnchorElement;
-                    el.style.color = "var(--ink)";
-                    el.style.borderColor = "";
-                  }}
-                >
-                  View CV ↗
-                </a>
-              </InfoRow>
-            </div>
-          </div>
-
-          {/* Right: Form */}
-          <div
-            className="contact-right"
-            data-reveal
-            style={{ padding: "64px 0 80px 56px", animationDelay: "120ms" }}
-          >
-            {RECAPTCHA_SITE_KEY ? (
-              <GoogleReCaptchaProvider
-                reCaptchaKey={RECAPTCHA_SITE_KEY}
-                scriptProps={{ async: true, defer: true }}
-              >
-                <ContactForm />
-              </GoogleReCaptchaProvider>
-            ) : (
+        <div className="contact__right card" data-spot data-reveal style={{ "--d": "120ms" } as CSSProperties}>
+          {RECAPTCHA_SITE_KEY ? (
+            <LazyRecaptcha siteKey={RECAPTCHA_SITE_KEY}>
               <ContactForm />
-            )}
-          </div>
+            </LazyRecaptcha>
+          ) : (
+            <ContactForm />
+          )}
         </div>
       </div>
     </section>
   );
 }
 
-function InfoRow({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
+type ExecuteRecaptcha = (action?: string) => Promise<string>;
+
+/**
+ * Google's reCAPTCHA script is large, so it is not loaded with the page. It
+ * starts loading when the contact section comes near the screen, when a
+ * service card sends the visitor there, or when the form is touched.
+ *
+ * The form stays where it is in the tree the whole time. Until the script is
+ * ready it sees no `executeRecaptcha`, which is the state it already handles;
+ * afterwards it gets the library's own function, passed up by the bridge.
+ */
+function LazyRecaptcha({ siteKey, children }: { siteKey: string; children: ReactNode }) {
+  const [armed, setArmed] = useState(false);
+  const [execute, setExecute] = useState<ExecuteRecaptcha | undefined>(undefined);
+
+  useEffect(() => {
+    if (armed) return;
+    const section = document.getElementById("contact");
+    if (!section) return;
+
+    const arm = () => setArmed(true);
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) arm();
+      },
+      { rootMargin: "150% 0px" }
+    );
+    io.observe(section);
+    window.addEventListener(SERVICE_SELECT_EVENT, arm);
+    section.addEventListener("focusin", arm);
+    section.addEventListener("pointerdown", arm);
+
+    return () => {
+      io.disconnect();
+      window.removeEventListener(SERVICE_SELECT_EVENT, arm);
+      section.removeEventListener("focusin", arm);
+      section.removeEventListener("pointerdown", arm);
+    };
+  }, [armed]);
+
+  const handleExecute = useCallback((fn: ExecuteRecaptcha | undefined) => setExecute(() => fn), []);
+  const value = useMemo(() => ({ executeRecaptcha: execute }), [execute]);
+
   return (
-    <div
-      style={{
-        display: "flex",
-        gap: 16,
-        alignItems: "flex-start",
-        fontSize: 13,
-      }}
-    >
-      <span
-        style={{
-          fontFamily: "var(--font-mono), monospace",
-          fontSize: 9,
-          letterSpacing: "0.14em",
-          textTransform: "uppercase",
-          color: "var(--ink3)",
-          whiteSpace: "nowrap",
-          paddingTop: 3,
-          minWidth: 80,
-          flexShrink: 0,
-        }}
-      >
-        {label}
-      </span>
-      <span
-        style={{
-          flex: 1,
-          minWidth: 0,
-          overflowWrap: "anywhere",
-          wordBreak: "break-word",
-        }}
-      >
-        {children}
-      </span>
-    </div>
+    <GoogleReCaptchaContext.Provider value={value}>
+      {children}
+      {armed && (
+        <GoogleReCaptchaProvider reCaptchaKey={siteKey} scriptProps={{ async: true, defer: true }}>
+          <RecaptchaBridge onChange={handleExecute} />
+        </GoogleReCaptchaProvider>
+      )}
+    </GoogleReCaptchaContext.Provider>
   );
+}
+
+/** Sits inside the real provider and hands its `executeRecaptcha` upwards. */
+function RecaptchaBridge({ onChange }: { onChange: (fn: ExecuteRecaptcha | undefined) => void }) {
+  const { executeRecaptcha } = useGoogleReCaptcha();
+
+  useEffect(() => {
+    onChange(executeRecaptcha);
+    return () => onChange(undefined);
+  }, [executeRecaptcha, onChange]);
+
+  return null;
 }
 
 function ContactForm() {
   const { executeRecaptcha } = useGoogleReCaptcha();
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
-    "idle"
-  );
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
   const [selectedService, setSelectedService] = useState("");
 
   useEffect(() => {
     const syncServiceFromUrl = () => {
-      const nextService = new URLSearchParams(window.location.search).get(
-        "service"
-      );
+      const nextService = new URLSearchParams(window.location.search).get("service");
 
-      if (
-        nextService &&
-        FORM_SERVICE_OPTIONS.some((option) => option === nextService)
-      ) {
+      if (nextService && FORM_SERVICE_OPTIONS.some((option) => option === nextService)) {
         setSelectedService(nextService);
         return;
       }
@@ -380,17 +186,11 @@ function ContactForm() {
     };
 
     syncServiceFromUrl();
-    window.addEventListener(
-      SERVICE_SELECT_EVENT,
-      handleServiceSelected as EventListener
-    );
+    window.addEventListener(SERVICE_SELECT_EVENT, handleServiceSelected as EventListener);
     window.addEventListener("popstate", syncServiceFromUrl);
 
     return () => {
-      window.removeEventListener(
-        SERVICE_SELECT_EVENT,
-        handleServiceSelected as EventListener
-      );
+      window.removeEventListener(SERVICE_SELECT_EVENT, handleServiceSelected as EventListener);
       window.removeEventListener("popstate", syncServiceFromUrl);
     };
   }, []);
@@ -450,85 +250,53 @@ function ContactForm() {
       setTimeout(() => setStatus("idle"), 5000);
     } catch (err) {
       setStatus("error");
-      setErrorMessage(
-        err instanceof Error ? err.message : "Something went wrong. Try again."
-      );
+      setErrorMessage(err instanceof Error ? err.message : "Something went wrong. Try again.");
     }
   }
 
-  const inputStyle: React.CSSProperties = {
-    fontFamily: "var(--font-sans), sans-serif",
-    fontSize: 13,
-    color: "var(--ink)",
-    background: "var(--cream)",
-    border: "1px solid var(--border)",
-    borderTop: "none",
-    padding: "10px 16px 14px",
-    outline: "none",
-    width: "100%",
-    WebkitAppearance: "none",
-  };
-
-  const labelStyle: React.CSSProperties = {
-    fontFamily: "var(--font-mono), monospace",
-    fontSize: 9,
-    letterSpacing: "0.14em",
-    color: "var(--ink3)",
-    textTransform: "uppercase",
-    padding: "12px 16px 0",
-    background: "var(--cream)",
-    border: "1px solid var(--border)",
-    borderBottom: "none",
-    display: "block",
-  };
-
   return (
-    <form
-      onSubmit={handleSubmit}
-      style={{ display: "flex", flexDirection: "column", gap: 1 }}
-    >
-      <div className="form-row-two" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 1 }}>
-        <div>
-          <label style={labelStyle}>Your Name *</label>
-          <input
-            type="text"
-            name="name"
-            placeholder="John Smith"
-            required
-            style={inputStyle}
-          />
+    <form className="form" onSubmit={handleSubmit}>
+      <div className="form__row">
+        <div className="field">
+          <label htmlFor="cf-name">Your name *</label>
+          <input id="cf-name" type="text" name="name" placeholder="John Smith" autoComplete="name" required />
         </div>
-        <div>
-          <label style={labelStyle}>Email *</label>
+        <div className="field">
+          <label htmlFor="cf-email">Email *</label>
           <input
+            id="cf-email"
             type="email"
             name="email"
             placeholder="you@company.com"
+            autoComplete="email"
             required
-            style={inputStyle}
           />
         </div>
       </div>
-      <div className="form-row-two" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 1 }}>
-        <div>
-          <label style={labelStyle}>Company</label>
+
+      <div className="form__row">
+        <div className="field">
+          <label htmlFor="cf-company">Company</label>
           <input
+            id="cf-company"
             type="text"
             name="company"
             placeholder="Acme Corp"
-            style={inputStyle}
+            autoComplete="organization"
           />
         </div>
-        <div>
-          <label style={labelStyle}>Service Type *</label>
+        <div className="field">
+          <label htmlFor="cf-service">Service type *</label>
           <select
+            id="cf-service"
             name="service"
             required
             value={selectedService}
             onChange={(e) => setSelectedService(e.target.value)}
-            style={{ ...inputStyle, resize: undefined } as React.CSSProperties}
           >
-            <option value="" disabled>Select a service...</option>
+            <option value="" disabled>
+              Select a service...
+            </option>
             {FORM_SERVICE_OPTIONS.map((option) => (
               <option key={option} value={option}>
                 {option}
@@ -537,165 +305,73 @@ function ContactForm() {
           </select>
         </div>
       </div>
-      <div>
-        <label style={labelStyle}>Budget Range</label>
-        <select
-          name="budget"
-          style={{ ...inputStyle } as React.CSSProperties}
-        >
-          <option value="" disabled>Select range...</option>
-          <option>Under $5k</option>
-          <option>$5k – $15k</option>
-          <option>$15k – $50k</option>
-          <option>$50k+</option>
-          <option>Monthly Retainer</option>
+
+      <div className="field">
+        <label htmlFor="cf-budget">Budget range</label>
+        <select id="cf-budget" name="budget" defaultValue="">
+          <option value="" disabled>
+            Select range...
+          </option>
+          {BUDGET_OPTIONS.map((option) => (
+            <option key={option}>{option}</option>
+          ))}
         </select>
       </div>
-      <div>
-        <label style={labelStyle}>Message *</label>
+
+      <div className="field">
+        <label htmlFor="cf-message">Message *</label>
         <textarea
+          id="cf-message"
           name="message"
           placeholder="Describe your project, timeline, and goals..."
+          rows={5}
           required
-          style={{ ...inputStyle, height: 130, resize: "none", display: "block" }}
         />
       </div>
 
       {/* Honeypot — must stay empty. Hidden from humans + assistive tech. */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          left: "-9999px",
-          width: 1,
-          height: 1,
-          overflow: "hidden",
-        }}
-      >
+      <div className="form__trap" aria-hidden="true">
         <label>
           Website
-          <input
-            type="text"
-            name="website"
-            tabIndex={-1}
-            autoComplete="off"
-            defaultValue=""
-          />
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
         </label>
       </div>
 
       {RECAPTCHA_SITE_KEY ? (
-        <div
-          style={{
-            marginTop: 18,
-            fontFamily: "var(--font-mono), monospace",
-            fontSize: 10,
-            color: "var(--ink3)",
-            letterSpacing: "0.04em",
-            lineHeight: 1.6,
-          }}
-        >
-          Protected by reCAPTCHA — Google&apos;s{" "}
-          <a
-            href="https://policies.google.com/privacy"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ color: "var(--ink2)", textDecoration: "underline" }}
-          >
+        <p className="form__note">
+          This site is protected by reCAPTCHA and the Google{" "}
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
             Privacy Policy
           </a>{" "}
           and{" "}
-          <a
-            href="https://policies.google.com/terms"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ color: "var(--ink2)", textDecoration: "underline" }}
-          >
-            Terms
+          <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">
+            Terms of Service
           </a>{" "}
           apply.
-        </div>
+        </p>
       ) : (
-        <div
-          style={{
-            marginTop: 18,
-            fontFamily: "var(--font-mono), monospace",
-            fontSize: 11,
-            color: "#B45309",
-            letterSpacing: "0.06em",
-            padding: 12,
-            border: "1px solid rgba(180,83,9,0.25)",
-            background: "rgba(180,83,9,0.06)",
-          }}
-        >
+        <p className="form__note form__note--warn">
           reCAPTCHA site key missing — set NEXT_PUBLIC_RECAPTCHA_SITE_KEY in .env.local.
-        </div>
+        </p>
       )}
 
-      <button
-        type="submit"
-        disabled={status === "sending"}
-        style={{
-          marginTop: 14,
-          background: "var(--ink)",
-          color: "var(--cream)",
-          fontFamily: "var(--font-sans), sans-serif",
-          fontSize: 12,
-          fontWeight: 600,
-          letterSpacing: "0.1em",
-          textTransform: "uppercase",
-          padding: 18,
-          border: "none",
-          cursor: "none",
-          transition: "background 0.2s",
-          width: "100%",
-          opacity: status === "sending" ? 0.7 : 1,
-        }}
-        onMouseEnter={(e) =>
-          ((e.currentTarget as HTMLButtonElement).style.background = "var(--gold)")
-        }
-        onMouseLeave={(e) =>
-          ((e.currentTarget as HTMLButtonElement).style.background = "var(--ink)")
-        }
-      >
-        {status === "sending" ? "Sending..." : "Send Message →"}
+      <button type="submit" className="btn btn--primary form__submit" disabled={status === "sending"}>
+        {status === "sending" ? "Sending..." : "Send message"}
+        <span className="btn__arrow" aria-hidden="true">
+          →
+        </span>
       </button>
 
-      {status === "sent" && (
-        <div
-          style={{
-            marginTop: 14,
-            fontFamily: "var(--font-mono), monospace",
-            fontSize: 11,
-            color: "var(--gold)",
-            letterSpacing: "0.1em",
-            textAlign: "center",
-            padding: 14,
-            border: "1px solid rgba(0,0,0,0.06)",
-            background: "var(--cream)",
-          }}
-        >
-          Message sent — I&apos;ll respond within 24 hours.
-        </div>
-      )}
-
-      {status === "error" && errorMessage && (
-        <div
-          style={{
-            marginTop: 14,
-            fontFamily: "var(--font-mono), monospace",
-            fontSize: 11,
-            color: "#B91C1C",
-            letterSpacing: "0.06em",
-            textAlign: "center",
-            padding: 14,
-            border: "1px solid rgba(185,28,28,0.25)",
-            background: "rgba(185,28,28,0.06)",
-          }}
-        >
-          {errorMessage}
-        </div>
-      )}
+      <div aria-live="polite">
+        {status === "sent" && (
+          <p className="form__status form__status--ok">
+            Message sent — I&apos;ll respond within 24 hours.
+          </p>
+        )}
+        {status === "error" && errorMessage && (
+          <p className="form__status form__status--error">{errorMessage}</p>
+        )}
+      </div>
     </form>
   );
 }

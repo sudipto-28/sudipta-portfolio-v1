@@ -1,99 +1,46 @@
-"use client";
-
-import { SOCIAL_LINKS, SocialIcon } from "@/components/siteData";
+import { CONTACT_EMAIL, NAV_LINKS, SOCIAL_LINKS, SocialIcon } from "@/components/siteData";
+import { FOOTER } from "@/lib/content";
 
 export default function Footer() {
   return (
-    <footer
-      className="footer-inner"
-      style={{
-        background: "var(--ink)",
-        padding: "36px 56px",
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        flexWrap: "wrap",
-        gap: 16,
-      }}
-    >
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: 8,
-        }}
-      >
-        <div
-          style={{
-            fontFamily: "var(--font-mono), monospace",
-            fontSize: 10,
-            color: "var(--ink3)",
-            letterSpacing: "0.1em",
-          }}
-        >
-          © 2026{" "}
-          <span style={{ color: "var(--gold2)" }}>Sudipta Mondal</span> —
-          Senior Software Engineer
+    <footer className="footer" data-scene="4" data-alpha="0.8" data-alpha-sm="0.45">
+      <div className="wrap">
+        <div className="footer__top">
+          <p className="footer__tagline">{FOOTER.tagline}</p>
+          <a className="btn btn--primary" href={`mailto:${CONTACT_EMAIL}`}>
+            {CONTACT_EMAIL}
+            <span className="btn__arrow" aria-hidden="true">
+              →
+            </span>
+          </a>
         </div>
 
-        <a
-          href="mailto:contact@devsudipto.com"
-          style={{
-            fontFamily: "var(--font-mono), monospace",
-            fontSize: 11,
-            color: "var(--gold2)",
-            letterSpacing: "0.08em",
-            textDecoration: "none",
-            width: "fit-content",
-          }}
-        >
-          contact@devsudipto.com
-        </a>
-      </div>
+        <p className="footer__wordmark" aria-hidden="true">
+          Sudipta Mondal
+        </p>
 
-      <div
-        style={{ display: "flex", gap: 20, alignItems: "center" }}
-      >
-        {SOCIAL_LINKS.map((link) => (
-          <FooterSocialLink key={link.id} href={link.href} title={link.title}>
-            <SocialIcon id={link.id} />
-          </FooterSocialLink>
-        ))}
+        <div className="footer__bottom">
+          <p className="label">
+            {`© ${new Date().getFullYear()} Sudipta Mondal `}
+            <span aria-hidden="true">·</span> {FOOTER.place}
+          </p>
+          <nav className="footer__links" aria-label="Footer">
+            {NAV_LINKS.map((link) => (
+              <a key={link.href} href={link.href}>
+                {link.label}
+              </a>
+            ))}
+            <a href="#top">Back to top ↑</a>
+          </nav>
+          <div className="socials">
+            {SOCIAL_LINKS.map((s) => (
+              <a key={s.id} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.title}>
+                <SocialIcon id={s.id} size={16} />
+              </a>
+            ))}
+          </div>
+        </div>
       </div>
     </footer>
-  );
-}
-
-function FooterSocialLink({
-  href,
-  title,
-  children,
-}: {
-  href: string;
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      title={title}
-      style={{
-        color: "rgba(255,255,255,0.3)",
-        transition: "color 0.2s",
-        display: "flex",
-        cursor: "none",
-      }}
-      onMouseEnter={(e) =>
-        ((e.currentTarget as HTMLAnchorElement).style.color = "var(--gold2)")
-      }
-      onMouseLeave={(e) =>
-        ((e.currentTarget as HTMLAnchorElement).style.color =
-          "rgba(255,255,255,0.3)")
-      }
-    >
-      {children}
-    </a>
   );
 }
